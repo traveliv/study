@@ -1,0 +1,17 @@
+# Учебники локально: docker compose up -d, потом http://localhost:5173
+services:
+  learn:
+    build: .
+    environment:
+      # Windows и macOS не передают в контейнер события об изменении файлов
+      VITE_POLLING: "true"
+    volumes:
+      - ./:/app
+      - /app/node_modules
+      # Вторая часть учебника Python о нашем сайте: главы из project/docs/learn
+      # и код сайта для её задач (только чтение). Папка project лежит рядом с этой папкой.
+      # Если её нет, удалите обе строки: учебники откроются без второй части, как на GitHub Pages.
+      - ../project/backend:/project/backend:ro
+      - ../project/docs/learn:/project/docs/learn:ro
+    ports:
+      - "5173:5173"
