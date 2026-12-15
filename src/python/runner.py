@@ -29,30 +29,62 @@ def _remember_source(filename, source):
     linecache.cache[filename] = (len(source), None, source.splitlines(True), filename)
 
 
-def _format_error(exc):
-    """Трассировка по коду ученика: его строки и место, где случилась ошибка.
+_CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+_CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+
+
+def _format_one(exc):
+    """Одно исключение: строки кода ученика, место ошибки и сообщение.
 
     Кадры внутри библиотек (например, Django) сворачиваем в одну строку.
+    Сообщение собираем вместе с трассировкой, как в обычном Python:
+    так видны подсказки вида «Did you mean: 'print'?» и заметки add_note.
     """
-    if isinstance(exc, SyntaxError):
-        return "".join(traceback.format_exception_only(type(exc), exc)).rstrip()
-    frames = list(traceback.walk_tb(exc.__traceback__))
-    summary = traceback.StackSummary.extract(frames)
+    details = traceback.TracebackException(type(exc), exc, exc.__traceback__, compact=True)
+    summary = details.stack  # кадры с точными позициями: так видны подчёркивания ^ и ~
     user_files = (USER_FILE, CHECK_FILE)
     keep = [i for i, fs in enumerate(summary) if fs.filename in user_files]
     if not keep:
         keep = [len(summary) - 1] if summary else []
     elif summary and keep[-1] != len(summary) - 1:
         keep.append(len(summary) - 1)
-    lines = ["Traceback (most recent call last):\n"]
+    lines = ["Traceback (most recent call last):\n"] if keep else []
     prev = None
     for i in keep:
         if prev is not None and i != prev + 1:
             lines.append(f"  ... ещё {i - prev - 1} уровн. внутри библиотек ...\n")
         lines.extend(traceback.StackSummary.from_list([summary[i]]).format())
         prev = i
-    lines.extend(traceback.format_exception_only(type(exc), exc))
-    return "".join(lines).rstrip()
+    lines.extend(details.format_exception_only())
+    return "".join(lines)
+
+
+def _format_error(exc):
+    """Трассировка по коду ученика, с цепочкой исключений, как в обычном Python."""
+    if isinstance(exc, SyntaxError):
+        return "".join(traceback.format_exception_only(type(exc), exc)).rstrip()
+    chain = [(exc, None)]  # (исключение, разделитель перед ним)
+    seen = {id(exc)}
+    current = exc
+    while len(chain) < 5:
+        if current.__cause__ is not None:
+            inner, separator = current.__cause__, _CAUSE
+        elif current.__context__ is not None and not current.__suppress_context__:
+            inner, separator = current.__context__, _CONTEXT
+        else:
+            break
+        if id(inner) in seen:
+            break
+        chain[-1] = (current, separator)
+        chain.append((inner, None))
+        seen.add(id(inner))
+        current = inner
+    parts = []
+    for item, separator in reversed(chain):
+        if separator:
+            parts.append(separator)
+        parts.append(_format_one(item))
+    return "".join(parts).rstrip()
 
 
 def _compile(source, filename):
