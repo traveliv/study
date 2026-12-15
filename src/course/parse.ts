@@ -48,7 +48,7 @@ export type Block =
   | { kind: "callout"; type: CalloutType; title: string; blocks: Block[] }
   | { kind: "exercise"; exercise: Exercise };
 
-export type CalloutType = "trap" | "note" | "tip" | "mission" | "lab";
+export type CalloutType = "trap" | "note" | "tip" | "mission" | "lab" | "think";
 
 export interface Lesson {
   id: string;
@@ -94,7 +94,7 @@ const XP: Record<ExerciseType, number> = {
 const BOSS_XP = 60;
 
 const TYPES = Object.keys(XP) as ExerciseType[];
-const CALLOUTS: CalloutType[] = ["trap", "note", "tip", "mission", "lab"];
+const CALLOUTS: CalloutType[] = ["trap", "note", "tip", "mission", "lab", "think"];
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const FENCE_RE = /^(`{3,}|~{3,})\s*(.*)$/;
 const LESSON_RE = /^# (.+?)\s*(?:\{#([a-z0-9][a-z0-9-]*)\})?\s*$/;

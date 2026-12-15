@@ -8,7 +8,7 @@ import { highlight } from "./highlight.ts";
 import { md } from "./markdown.ts";
 import { renderViz } from "../viz/index.ts";
 
-const CALLOUT_TITLE = { trap: "Ловушка", note: "Заметка", tip: "Совет", mission: "В нашем проекте", lab: "На вашем компьютере" } as const;
+const CALLOUT_TITLE = { trap: "Ловушка", note: "Заметка", tip: "Совет", mission: "В нашем проекте", lab: "На вашем компьютере", think: "Подумайте" } as const;
 
 export function renderBlocks(blocks: Block[]): HTMLElement[] {
   return blocks.map(renderBlock);
@@ -46,6 +46,14 @@ function renderBlock(block: Block): HTMLElement {
         ),
       );
     case "callout":
+      // «Подумайте»: вопрос виден сразу, ответ раскрывается по щелчку — сначала ответить себе самой
+      if (block.type === "think")
+        return h(
+          "details",
+          { class: "callout callout-think" },
+          h("summary", {}, h("span", { class: "callout-title" }, "Подумайте"), h("span", { class: "md think-q", html: md(block.title) })),
+          h("div", { class: "think-answer" }, renderBlocks(block.blocks)),
+        );
       return h(
         "aside",
         { class: `callout callout-${block.type}` },

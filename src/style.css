@@ -124,6 +124,14 @@ pre.err { background: var(--bad-soft); border-left: 3px solid var(--bad); white-
 .callout-trap .callout-title::before { content: "⚠ "; }
 .callout-tip { background: var(--accent-soft); border-color: #c9e0d8; }
 .callout-mission { background: #eef3fb; border-color: #cddbf2; }
+.callout-think { background: #f6f1fb; border-color: #ddd0ee; }
+.callout-think summary { cursor: pointer; list-style: none; }
+.callout-think summary::-webkit-details-marker { display: none; }
+.callout-think summary .callout-title::before { content: "🤔 "; }
+.callout-think .think-q p { margin: 4px 0 0; }
+.callout-think summary::after { content: "Показать ответ"; display: inline-block; margin-top: 6px; font-size: 0.85em; color: #6b4fa0; text-decoration: underline; }
+.callout-think[open] summary::after { content: "Скрыть ответ"; }
+.callout-think .think-answer { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #ddd0ee; }
 
 /* Задачи */
 .exercise { margin: 22px 0; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); }
