@@ -1104,7 +1104,7 @@ js: |
 note: |
   `dumps` (dump string) — это `JSON.stringify`, `loads` — `JSON.parse`. `None` становится
   `null`, `True` — `true`, кортеж — массивом. По умолчанию `dumps` заменяет кириллицу на
-  `ч…` — это валидный JSON, но читать его неудобно. `ensure_ascii=False` оставляет
+  `\u0447…` — это валидный JSON, но читать его неудобно. `ensure_ascii=False` оставляет
   буквы как есть.
 ```
 
